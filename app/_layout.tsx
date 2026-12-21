@@ -1,56 +1,91 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  router,
+  useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
+import { StatusBar } from 'expo-status-bar';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { ArenaProvider } from '@/contexts/ArenaContext';
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
-
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  anchor: '(tabs)',
-};
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
+    if (loaded || error) {
+      SplashScreen.hideAsync().catch(() => {});
     }
-  }, [loaded]);
+  }, [loaded, error]);
 
-  if (!loaded) {
-    return null;
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      SplashScreen.hideAsync().catch(() => {});
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
-  return <RootLayoutNav />;
+  return (
+    <AuthProvider>
+      <ArenaProvider>
+        <ThemeProvider value={DefaultTheme}>
+          <StatusBar style="light" />
+          <RootLayoutNav />
+        </ThemeProvider>
+      </ArenaProvider>
+    </AuthProvider>
+  );
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { user, loading } = useAuth();
+  const segments = useSegments();
+
+  useEffect(() => {
+    if (loading) return;
+
+    const firstSegment = segments[0];
+    const inTabs = firstSegment === '(tabs)';
+    const inAuth = firstSegment === 'login' || firstSegment === 'register';
+
+    if (!user && inTabs) {
+      router.replace('/login');
+    } else if (user && inAuth) {
+      router.replace('/(tabs)/map');
+    }
+  }, [user, loading, segments]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <Stack
+      screenOptions={{
+        headerTintColor: '#0F172A',
+        headerTitleStyle: { fontWeight: '700' },
+        headerShadowVisible: false,
+      }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="register" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="facility/[id]"
+        options={{
+          title: 'Detail Fasilitas',
+          headerBackTitle: 'Kembali',
+        }}
+      />
+      <Stack.Screen
+        name="modal"
+        options={{ presentation: 'modal', title: 'Tentang ArenaGo' }}
+      />
+    </Stack>
   );
 }
