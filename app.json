@@ -1,14 +1,19 @@
 {
   "expo": {
-    "name": "arenago-expo",
+    "name": "ArenaGo",
     "slug": "arenago-expo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "arenagoexpo",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "ArenaGo membutuhkan akses lokasi untuk menampilkan posisi Anda di peta dan menghitung rute ke fasilitas olahraga.",
+        "NSPhotoLibraryUsageDescription": "ArenaGo membutuhkan akses galeri untuk mengunggah foto fasilitas olahraga.",
+        "NSCameraUsageDescription": "ArenaGo membutuhkan akses kamera untuk mengambil foto fasilitas olahraga."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -17,11 +22,17 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -31,7 +42,20 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#0D9488"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ArenaGo membutuhkan akses lokasi untuk menampilkan posisi Anda dan rute menuju fasilitas olahraga terdekat."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ArenaGo membutuhkan akses galeri untuk menambahkan foto fasilitas olahraga.",
+          "cameraPermission": "ArenaGo membutuhkan akses kamera untuk mengambil foto fasilitas olahraga."
         }
       ]
     ],
